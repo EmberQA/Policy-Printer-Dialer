@@ -50,7 +50,7 @@ import {
 	setDynamicDialerBranding
 } from '@/branding';
 import {getUser} from '@/auth/session';
-import {SESSION_BRAND_COOKIE, readSessionBrand, refreshSessionBrand} from '@/auth/sessionBranding';
+import {SESSION_BRAND_COOKIE, agencyBrandSelection, readSessionBrand, refreshSessionBrand} from '@/auth/sessionBranding';
 import {createAudioPresence} from '@/presence/audioPresence';
 import {MicrophonePausedDialog, type MicrophonePauseNotice} from '@/presence/MicrophonePausedDialog';
 import type {SpeakerPauseState} from '@/presence/SpeakerUnavailableBanner';
@@ -148,15 +148,25 @@ function useSessionBranding() {
 				// ENG-381: the Acme demo manager opens the shared PP dialer host; show her team's brand.
 				source = 'team';
 				branding = await resolveTeam();
-			} else if (selection) {
-				branding = await refreshSessionBrand(selection, resolveHost, resolveTeam);
 			} else {
-				localStorage.removeItem(SESSION_BRAND_COOKIE);
-				branding = await resolveHost(host);
-				// With no selected host identity, establish an explicit user identity.
-				if (!branding) {
+				// ENG-388: an agency invitee (custom_data.agency_team_id) gets their
+				// agency even on the Policy Printer / EmberQA dialer host; everyone else
+				// keeps the host-first pin. One request serves both uses.
+				const mine = user ? resolveTeam() : Promise.resolve(null);
+				const own = await mine.catch(() => null);
+				if (agencyBrandSelection(own, selection, scope, host)) {
 					source = 'team';
-					branding = await resolveTeam();
+					branding = own;
+				} else if (selection) {
+					branding = await refreshSessionBrand(selection, resolveHost, () => mine);
+				} else {
+					localStorage.removeItem(SESSION_BRAND_COOKIE);
+					branding = await resolveHost(host);
+					// With no selected host identity, establish an explicit user identity.
+					if (!branding) {
+						source = 'team';
+						branding = await mine;
+					}
 				}
 			}
 			if (cancelled || JSON.stringify([getUser()?.user_id, getUser()?.org_id]) !== scope) return;
