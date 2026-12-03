@@ -1,4 +1,4 @@
-import {isVerifiedDemoUser} from '@/demo/scope';
+import {DEMO_ACME_MANAGER, isVerifiedDemoUser} from '@/demo/scope';
 import {DemoSession} from '@/demo/Session';
 /**
  * DialerSessionProvider — the shared, route-persistent dialer session.
@@ -144,7 +144,11 @@ function useSessionBranding() {
 		void (async () => {
 			let source: 'host' | 'team' = selection?.source ?? 'host';
 			let branding;
-			if (selection) {
+			if (user?.user_id === DEMO_ACME_MANAGER.user_id && user.org_id === DEMO_ACME_MANAGER.org_id) {
+				// ENG-381: the Acme demo manager opens the shared PP dialer host; show her team's brand.
+				source = 'team';
+				branding = await resolveTeam();
+			} else if (selection) {
 				branding = await refreshSessionBrand(selection, resolveHost, resolveTeam);
 			} else {
 				localStorage.removeItem(SESSION_BRAND_COOKIE);

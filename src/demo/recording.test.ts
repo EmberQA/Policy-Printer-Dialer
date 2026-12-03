@@ -59,9 +59,9 @@ test('synthetic call wrap-up rejects real destinations and accepts only demo cal
   assert.throws(() => s.request('/policyPrinter/dialer/call/disposition', { ...body, twilio_call_sid: 'real-call' }));
 });
 
-test('dialer exposes the seven configured demo campaigns', () => {
+test('dialer exposes the eleven configured demo campaigns', () => {
   const s = new DialerRecordingStore();
-  assert.equal(s.campaigns.length, 7);
+  assert.equal(s.campaigns.length, 11);
   assert.ok(s.campaigns.every(c => c.has_buyer && c.unit_price_cents > 0));
   assert.ok(s.campaigns.some(c => c.slug === 'mortgage_protection'));
 });

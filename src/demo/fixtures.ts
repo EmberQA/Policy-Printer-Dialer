@@ -24,7 +24,7 @@ export const campaigns = campaignCatalog.map((campaign, i) => ({
 	default_form_id: 'recording-form'
 }));
 export class RecordingStore {
-	readonly identity: DemoIdentity;
+	identity: DemoIdentity;
 	campaigns = structuredClone(campaigns);
 	balance = 125000;
 	subscription = {

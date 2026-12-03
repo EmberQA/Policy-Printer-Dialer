@@ -1,27 +1,19 @@
 [
 	{
 		"id": "6482e3d8-21c5-4d7c-ad6d-9ce0320c46c3",
-		"slug": "final_expense_social",
-		"name": "$25 Final Expense (Social)",
+		"slug": "social_tier_3",
+		"name": "$25 Final Expense (Social Tier 3)",
 		"unit_price_cents": 2500,
 		"speed": 1,
-		"description": "Calls from people who responded to final expense ads on social media."
+		"description": "Calls from people who responded to final expense ads on social media. *Social calls are primarily sourced from Meta ads; however, CTV calls may occasionally be routed into this campaign at no additional cost."
 	},
 	{
-		"id": "f29ee608-49c5-43fd-b2da-e40e98fd73d4",
-		"slug": "accelerated_final_expense_social",
-		"name": "$30 [Accelerated] Final Expense (Social)",
+		"id": "00000000-0000-4000-8000-000000000405",
+		"slug": "social_tier_2",
+		"name": "$30 Final Expense (Social Tier 2)",
 		"unit_price_cents": 3000,
-		"speed": 4,
-		"description": "The same Social calls with lower wait times."
-	},
-	{
-		"id": "c6ce96a5-7828-437b-8aab-0a7c44300ac1",
-		"slug": "final_expense_ctv",
-		"name": "$55 Final Expense (CTV)",
-		"unit_price_cents": 5500,
 		"speed": 2,
-		"description": "Calls from people who responded to final expense ads they saw on TV."
+		"description": "Calls from people who responded to final expense ads on social media. *Social calls are primarily sourced from Meta ads; however, CTV calls may occasionally be routed into this campaign at no additional cost."
 	},
 	{
 		"id": "00000000-0000-4000-8000-000000000401",
@@ -37,15 +29,55 @@
 		"name": "$30 Spanish Final Expense (Social)",
 		"unit_price_cents": 3000,
 		"speed": 1,
-		"description": "Final expense coverage inquiries from Spanish-speaking callers."
+		"description": "Calls from Spanish-speaking people who responded to final expense ads on social media. They’re interested in learning more about coverage in Spanish."
 	},
 	{
-		"id": "00000000-0000-4000-8000-000000000403",
-		"slug": "final_expense_ctv_line_b",
-		"name": "$35 Final Expense (CTV) (Line B)",
+		"id": "00000000-0000-4000-8000-000000000406",
+		"slug": "blended_exclusive_tier_2",
+		"name": "$35 Final Expense (Blended Exclusive Tier 2)",
 		"unit_price_cents": 3500,
+		"speed": 2,
+		"description": "Calls from people who responded to final expense ads on TV or premium social ads."
+	},
+	{
+		"id": "f29ee608-49c5-43fd-b2da-e40e98fd73d4",
+		"slug": "social_tier_1",
+		"name": "$35 Final Expense (Social Tier 1)",
+		"unit_price_cents": 3500,
+		"speed": 4,
+		"description": "Calls from people who responded to final expense ads on social media. *Social calls are primarily sourced from Meta ads; however, CTV calls may occasionally be routed into this campaign at no additional cost."
+	},
+	{
+		"id": "00000000-0000-4000-8000-000000000407",
+		"slug": "blended_exclusive_tier_1",
+		"name": "$40 Final Expense (Blended Exclusive Tier 1)",
+		"unit_price_cents": 4000,
+		"speed": 3,
+		"description": "Calls from people who responded to final expense ads on TV or premium social ads."
+	},
+	{
+		"id": "c6ce96a5-7828-437b-8aab-0a7c44300ac1",
+		"slug": "ctv_tier_3",
+		"name": "$55 Final Expense (CTV Tier 3)",
+		"unit_price_cents": 5500,
 		"speed": 1,
-		"description": "Final expense calls from an additional TV source."
+		"description": "Calls from people who responded to final expense ads they saw on TV."
+	},
+	{
+		"id": "00000000-0000-4000-8000-000000000408",
+		"slug": "ctv_tier_2",
+		"name": "$60 Final Expense (CTV Tier 2)",
+		"unit_price_cents": 6000,
+		"speed": 2,
+		"description": "Calls from people who responded to final expense ads they saw on TV."
+	},
+	{
+		"id": "00000000-0000-4000-8000-000000000409",
+		"slug": "ctv_tier_1",
+		"name": "$65 Final Expense (CTV Tier 1)",
+		"unit_price_cents": 6500,
+		"speed": 4,
+		"description": "Calls from people who responded to final expense ads they saw on TV."
 	},
 	{
 		"id": "00000000-0000-4000-8000-000000000404",
@@ -53,6 +85,6 @@
 		"name": "$70 Mortgage Protection",
 		"unit_price_cents": 7000,
 		"speed": 1,
-		"description": "Mortgage protection inquiries. Most call volume arrives between 2 and 7 PM Eastern."
+		"description": "Calls from people looking for mortgage protection policies. Calls run all day, but most call volume arrives between 2-7pm ET."
 	}
 ]

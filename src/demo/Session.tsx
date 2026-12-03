@@ -81,7 +81,7 @@ export function DemoSession({children}: {children: ReactNode}) {
 		},
 		profile: {
 			provisioned: true,
-			agent: {...store.identity, phone_number: '+12025550100'}
+			agent: {...store.syncIdentity(), phone_number: '+12025550100'}
 		},
 		provisioned: true,
 		accessPaused: false,

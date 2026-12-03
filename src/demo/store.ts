@@ -1,8 +1,10 @@
+import {getUser} from '@/auth/session';
 import {RecordingStore} from './fixtures';
 import {
 	DEMO_ORG_ID,
 	assertDemoIdentity,
-	assertSyntheticPhone
+	assertSyntheticPhone,
+	demoIdentityFor
 } from './scope';
 // Exact published production form v6, read-only snapshot from 2026-10-22.
 // Only the verified demo transport serves this schema; saves stay in memory.
@@ -16,7 +18,19 @@ const jurisdictions = [
 export class DialerRecordingStore extends RecordingStore {
 	contacts: Array<{id: string; name: string; phone: string; state: string; status: string; note: string; premium: string; form_data: Record<string, any>; campaign_id: string; disposition_id: string}> = [];
 	leadOrders: any[] = [];
+	/** Follows the signed-in demo user, so each pinned account acts as itself. */
+	syncIdentity() {
+		let user = null;
+		try {
+			user = getUser();
+		} catch {
+			// No browser storage (tests): keep the identity the store was built with.
+		}
+		if (user?.user_id) this.identity = demoIdentityFor(user);
+		return this.identity;
+	}
 	request(path: string, body: Record<string, any> = {}): any {
+		this.syncIdentity();
 		assertDemoIdentity(this.identity);
 		if (this.identity.role !== 'agent')
 			throw new Error('Dialer recording requires verified demo agent');
