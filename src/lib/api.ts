@@ -193,6 +193,8 @@ export interface DialerTeamBranding {
 	brand_name: string;
 	brand_logo: string;
 	brand_logo_url: string | null;
+	/** /teams/branding/mine only (ENG-388): 'agency_team_id' outranks a host pin. */
+	source?: 'agency_team_id' | 'membership';
 }
 
 export interface MyBrandingResponse {

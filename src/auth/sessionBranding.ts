@@ -27,3 +27,22 @@ export async function refreshSessionBrand<T extends {url: string}>(
     return brand?.url === selection.url ? brand : null;
   } catch { return null; }
 }
+
+/**
+ * ENG-388: the session pin for a brand the server resolved from the user's
+ * custom_data.agency_team_id (an agency invitee still on the onboarding team),
+ * or null when that rule doesn't apply. Such a brand outranks a host pin, so an
+ * invitee who opens the Policy Printer / EmberQA dialer still gets their agency.
+ * Any other result returns null and the normal host-first pin applies unchanged.
+ * Mirrors the dashboard's utils/sessionBranding.ts agencyBrandSelection.
+ */
+export function agencyBrandSelection(
+  own: {url: string; source?: string} | null,
+  current: SessionBrandSelection | null,
+  scope: string,
+  host: string
+): SessionBrandSelection | null {
+  if (own?.source !== 'agency_team_id' || !own.url) return null;
+  if (current?.source === 'team' && current.url === own.url) return current;
+  return {scope, host, source: 'team', url: own.url};
+}
