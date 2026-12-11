@@ -151,9 +151,7 @@ export default function OutboundLeads() {
 				<div className="space-y-1">
 					<h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
 					<p className="text-sm text-muted-foreground">
-						{summary?.team_funded
-							? 'Your team pays for your leads.'
-							: 'Buy real-time outbound leads.'}
+						Buy real-time outbound leads.
 					</p>
 				</div>
 				<div className="flex items-center gap-2">
