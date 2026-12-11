@@ -29,7 +29,7 @@ import {
 import {
 	fetchDialerProfile,
 	fetchMyBranding,
-	fetchSelfPurchaseEnabled,
+	fetchOutboundLeadsEnabled,
 	resolveBrandingByHostnamePublic,
 	setPresence as postPresence,
 	type PresenceStatus,
@@ -419,21 +419,20 @@ function LiveDialerSessionProvider({children}: {children: ReactNode}) {
 		provisioned &&
 		Number(profile?.capabilities?.quoter_version ?? 0) >= 1 &&
 		profile?.quoter_access === true;
-	const [selfPurchaseEnabled, setSelfPurchaseEnabled] = useState(true);
+	const [outboundLeadsAvailable, setOutboundLeadsAvailable] = useState(true);
 	useEffect(() => {
 		if (!provisioned) return;
 		let active = true;
 		// A wallet load failure keeps the tab; the backend still gates orders.
-		fetchSelfPurchaseEnabled()
+		fetchOutboundLeadsEnabled()
 			.then((enabled) => {
-				if (active) setSelfPurchaseEnabled(enabled);
+				if (active) setOutboundLeadsAvailable(enabled);
 			})
 			.catch(() => undefined);
 		return () => {
 			active = false;
 		};
 	}, [provisioned]);
-	const outboundLeadsAvailable = selfPurchaseEnabled;
 
 	const value = useMemo<DialerSession>(
 		() => ({

@@ -1198,7 +1198,9 @@ export const lookupReturningCaller = (
 /** Mirrors the backend's LeadCoverageType — the vendor spec's values, verbatim. */
 export type LeadCoverageType = 'final_expense' | 'term_life';
 
-export type LeadPurchaseOrderStatus = 'active' | 'exhausted' | 'cancelled';
+/** `pending` / `denied` only on team-funded orders: waiting on, or refused by,
+ *  the team's wallet owner. */
+export type LeadPurchaseOrderStatus = 'pending' | 'active' | 'exhausted' | 'cancelled' | 'denied';
 
 /** One row of policy_printer.lead_purchase_orders. `unit_price_cents` is the price
  *  this order was placed at and never changes; `states` are canonical 'us-xx'. */
@@ -1225,6 +1227,8 @@ export interface LeadPurchaseOrder {
 	delivered_count: number;
 	exhausted_at: string | null;
 	cancelled_at: string | null;
+	/** Team-funded order: the wallet owner who pays. null = the agent pays. */
+	payer_user_id?: string | null;
 	created_at: string;
 	updated_at: string;
 }
@@ -1272,6 +1276,9 @@ export interface LeadOrderSummary {
 	jurisdictions: LicensedJurisdiction[];
 	/** The agent's lead-alert number, or null when none is on file (ENG-248). */
 	sms_contact: SmsContactSummary | null;
+	/** The team's wallet owner approves and pays for these orders: hide prices,
+	 *  the balance and remaining spend. */
+	team_funded?: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1315,10 +1322,16 @@ export interface LeadOrderMutationResponse {
 	order?: LeadPurchaseOrder;
 }
 
-/** ENG-332: false for an agent on an agency-funded team (the pool lead turned
- *  self purchase off). Outbound leads aren't part of agency funding. */
-export const fetchSelfPurchaseEnabled = async (): Promise<boolean> => {
-	const res = await qsPost<{self_purchase_enabled?: boolean}>('/policyPrinter/wallet/get');
+/** Whether the Leads tab shows. False only for an agent on an agency-funded team
+ *  billed by card (Whop); on a wallet-billed (Direct) team the wallet owner
+ *  approves and pays for the agent's lead orders. Falls back to
+ *  self_purchase_enabled (ENG-332) for a backend without the newer flag. */
+export const fetchOutboundLeadsEnabled = async (): Promise<boolean> => {
+	const res = await qsPost<{
+		self_purchase_enabled?: boolean;
+		outbound_leads_enabled?: boolean;
+	}>('/policyPrinter/wallet/get');
+	if (typeof res.outbound_leads_enabled === 'boolean') return res.outbound_leads_enabled;
 	return res.self_purchase_enabled !== false;
 };
 
