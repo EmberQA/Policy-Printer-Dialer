@@ -27,6 +27,8 @@ export interface LeadOrderCardProps {
 	/** Queue position, 1-based, oldest first. */
 	position: number;
 	balanceCents: number;
+	/** The team's wallet owner pays: hide prices and spend, no Edit once approved. */
+	teamFunded?: boolean;
 	jurisdictions: LicensedJurisdiction[];
 	/** True while any mutation on this order is in flight. */
 	busy: boolean;
@@ -39,6 +41,7 @@ export function LeadOrderCard({
 	item,
 	position,
 	balanceCents,
+	teamFunded = false,
 	jurisdictions,
 	busy,
 	onEdit,
@@ -48,12 +51,31 @@ export function LeadOrderCard({
 	const {order, today_count, state_mismatch} = item;
 	const [confirmingCancel, setConfirmingCancel] = useState(false);
 
-	const belowPrice = balanceCents < order.unit_price_cents;
+	const pending = order.status === 'pending';
+	const belowPrice = !teamFunded && balanceCents < order.unit_price_cents;
+	// Team orders are editable only while waiting for approval.
+	const canEdit = !teamFunded || pending;
 	const dailyReached = today_count >= order.daily_cap;
 	const label = (code: string) => stateLabel(code, jurisdictions);
 	const coverageLabels = LEAD_COVERAGE_OPTIONS.filter((o) =>
 		order.coverage_types.includes(o.value)
 	).map((o) => o.label);
+
+	if (order.status === 'denied') {
+		return (
+			<Card>
+				<CardContent className="space-y-2 p-4">
+					<div className="flex flex-wrap items-center gap-2">
+						<span className="text-sm font-semibold">Order #{position}</span>
+						<Badge variant="destructive">Canceled</Badge>
+					</div>
+					<p className="text-sm text-muted-foreground">
+						Your team owner didn&apos;t approve this order. Nothing was charged.
+					</p>
+				</CardContent>
+			</Card>
+		);
+	}
 
 	return (
 		<Card>
@@ -62,7 +84,9 @@ export function LeadOrderCard({
 					<div className="space-y-1">
 						<div className="flex flex-wrap items-center gap-2">
 							<span className="text-sm font-semibold">Order #{position}</span>
-							{order.paused ? (
+							{pending ? (
+								<Badge variant="outline">Pending approval</Badge>
+							) : order.paused ? (
 								<Badge variant="secondary">Paused</Badge>
 							) : dailyReached ? (
 								<Badge variant="outline">Daily cap reached</Badge>
@@ -79,32 +103,36 @@ export function LeadOrderCard({
 						</p>
 					</div>
 					<div className="flex items-center gap-1">
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={busy}
-							onClick={onEdit}
-						>
-							<Pencil className="size-4" /> Edit
-						</Button>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							disabled={busy}
-							onClick={onTogglePause}
-						>
-							{order.paused ? (
-								<>
-									<Play className="size-4" /> Resume
-								</>
-							) : (
-								<>
-									<Pause className="size-4" /> Pause
-								</>
-							)}
-						</Button>
+						{canEdit && (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={busy}
+								onClick={onEdit}
+							>
+								<Pencil className="size-4" /> Edit
+							</Button>
+						)}
+						{!pending && (
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								disabled={busy}
+								onClick={onTogglePause}
+							>
+								{order.paused ? (
+									<>
+										<Play className="size-4" /> Resume
+									</>
+								) : (
+									<>
+										<Pause className="size-4" /> Pause
+									</>
+								)}
+							</Button>
+						)}
 						{confirmingCancel ? (
 							<>
 								<Button
@@ -145,6 +173,14 @@ export function LeadOrderCard({
 					</div>
 				</div>
 
+				{pending && (
+					<p className="text-sm text-muted-foreground">
+						{order.max_cap} leads · {order.daily_cap} a day. Waiting for your
+						team owner to approve.
+					</p>
+				)}
+
+				{!pending && (
 				<dl className="grid gap-3 text-sm sm:grid-cols-4">
 					<div>
 						<dt className="text-xs text-muted-foreground">Today</dt>
@@ -158,19 +194,29 @@ export function LeadOrderCard({
 							{order.delivered_count} / {order.max_cap}
 						</dd>
 					</div>
-					<div>
-						<dt className="text-xs text-muted-foreground">Your order price</dt>
-						<dd className="font-medium">
-							{formatDollars(order.unit_price_cents)} per lead
-						</dd>
-					</div>
-					<div>
-						<dt className="text-xs text-muted-foreground">Remaining spend</dt>
-						<dd className="font-medium">
-							≈ {formatDollars(remainingSpendCents(order))}
-						</dd>
-					</div>
+					{teamFunded ? (
+						<div>
+							<dt className="text-xs text-muted-foreground">Paid by</dt>
+							<dd className="font-medium">Your team</dd>
+						</div>
+					) : (
+						<>
+							<div>
+								<dt className="text-xs text-muted-foreground">Your order price</dt>
+								<dd className="font-medium">
+									{formatDollars(order.unit_price_cents)} per lead
+								</dd>
+							</div>
+							<div>
+								<dt className="text-xs text-muted-foreground">Remaining spend</dt>
+								<dd className="font-medium">
+									≈ {formatDollars(remainingSpendCents(order))}
+								</dd>
+							</div>
+						</>
+					)}
 				</dl>
+				)}
 
 				<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
 					<span>

@@ -80,7 +80,8 @@ export default function OutboundLeads() {
 				can_create_order: res.can_create_order ?? false,
 				licensed_states: res.licensed_states ?? [],
 				jurisdictions: res.jurisdictions ?? [],
-				sms_contact: res.sms_contact ?? null
+				sms_contact: res.sms_contact ?? null,
+				team_funded: res.team_funded ?? false
 			});
 		} catch (err) {
 			setError(readError(err, 'Could not load your lead orders'));
@@ -154,7 +155,7 @@ export default function OutboundLeads() {
 					</p>
 				</div>
 				<div className="flex items-center gap-2">
-					{summary && (
+					{summary && !summary.team_funded && (
 						<Badge variant="outline">
 							Balance {formatDollars(summary.balance_cents)}
 						</Badge>
@@ -251,6 +252,7 @@ export default function OutboundLeads() {
 							item={item}
 							position={index + 1}
 							balanceCents={summary?.balance_cents ?? 0}
+							teamFunded={summary?.team_funded ?? false}
 							jurisdictions={summary?.jurisdictions ?? []}
 							busy={busyOrderId === item.order.id}
 							onEdit={() => openEdit(item.order)}

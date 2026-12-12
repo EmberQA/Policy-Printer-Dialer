@@ -178,6 +178,8 @@ export function LeadOrderDialog({
 		priceCents !== null && Number.isFinite(remainingLeads)
 			? remainingLeads * priceCents
 			: null;
+	// The team's wallet owner pays: no prices, balance or spend for the agent.
+	const teamFunded = summary.team_funded === true;
 
 	const save = async () => {
 		if (
@@ -583,12 +585,14 @@ export function LeadOrderDialog({
 										</p>
 									)}
 								</section>
-								<p className="mt-4 rounded-md bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
-									Leads can arrive and be charged during these hours even while
-									you are offline. Each lead is billed to your wallet on
-									arrival. Leads already bid for may arrive after you pause,
-									cancel, or reach a cap, and may take your wallet below zero.
-								</p>
+								{!teamFunded && (
+									<p className="mt-4 rounded-md bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
+										Leads can arrive and be charged during these hours even while you
+										are offline. Each lead is billed to your wallet on arrival. Leads
+										already bid for may arrive after you pause, cancel, or reach a cap,
+										and may take your wallet below zero.
+									</p>
+								)}
 							</div>
 						)}
 						{step === 3 && (
@@ -645,18 +649,24 @@ export function LeadOrderDialog({
 										</Button>
 									</section>
 								))}
-								<p className="mt-4 rounded-md bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
-									Leads can arrive and be charged during these hours even while
-									you are offline. Each lead is billed to your wallet on
-									arrival. Leads already bid for may arrive after you pause,
-									cancel, or reach a cap, and may take your wallet below zero.
-								</p>
+								{!teamFunded && (
+									<p className="mt-4 rounded-md bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
+										Leads can arrive and be charged during these hours even while you
+										are offline. Each lead is billed to your wallet on arrival. Leads
+										already bid for may arrive after you pause, cancel, or reach a cap,
+										and may take your wallet below zero.
+									</p>
+								)}
 							</div>
 						)}
 					</div>
 
 					<div className="space-y-3 border-t pt-4">
-						{step === 3 ? (
+						{teamFunded ? (
+							<p className="text-sm text-muted-foreground">
+								Leads will only begin arriving after team lead approval.
+							</p>
+						) : step === 3 ? (
 							<div className="space-y-1 text-sm">
 								{priceCents !== null ? (
 									<>
