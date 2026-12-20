@@ -888,6 +888,15 @@ export interface DialerDisposition {
 	active: boolean;
 }
 
+export interface TransferPrefill {
+	first_name?: string;
+	last_name?: string;
+	address?: string;
+	age?: number;
+	state?: string;
+	zip?: string;
+}
+
 /** leadForm/get response: the active form (null = none published) + dispositions. */
 export interface LeadFormBundleResponse {
 	statusCode: string;
@@ -895,6 +904,8 @@ export interface LeadFormBundleResponse {
 	form?: DialerForm | null;
 	dispositions?: DialerDisposition[];
 	caller_state?: string | null;
+	lead_prefill?: TransferPrefill;
+	lead_prefill_pending?: boolean;
 }
 
 /** lead/save + lead/update response. */

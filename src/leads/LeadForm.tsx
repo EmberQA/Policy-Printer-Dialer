@@ -6,9 +6,8 @@
  * disposition, and saves the lead (lead/save) tied to the call's CallSid. The
  * backend validates server-side; we surface its first error inline.
  *
- * The bundle is fetched once per (campaign, call). A fresh call resets the form
- * (keyed by callSid in the parent), so each call starts blank with its own
- * caller pre-filled.
+ * Pending transfer details get a short, bounded retry after the initial load.
+ * The parent keys by callSid so every new call starts with a fresh form.
  */
 
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -39,6 +38,7 @@ import {
 import {stateFormValueFromCode, stateFormValueFromPhone} from '@/lib/phone';
 import {buildLeadEditFormData, deriveLeadName} from '@/pages/crmLeadEdit';
 import {FormRenderer, type LeadFormData} from './FormRenderer';
+import {mergeTransferPrefill} from './transferPrefill';
 import {DispositionSelect} from './DispositionSelect';
 import {useLeadNotes} from './LeadNotesContext';
 import {useLeadFormBridge} from './LeadFormBridgeContext';
@@ -79,7 +79,8 @@ export function LeadForm({
 }) {
 	const [form, setForm] = useState<DialerForm | null>(null);
 	const [dispositions, setDispositions] = useState<DialerDisposition[]>([]);
-	const [callerState, setCallerState] = useState<string | null>(null);
+	const initialAnswers = useRef<LeadFormData>({});
+	const touched = useRef(new Set<string>());
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -209,6 +210,8 @@ export function LeadForm({
 
 	useEffect(() => {
 		let cancelled = false;
+		let retry: ReturnType<typeof setTimeout> | undefined;
+		touched.current = new Set();
 		setLoading(true);
 		setLoadError(null);
 		getLeadFormBundle(campaignId, callSid)
@@ -220,14 +223,42 @@ export function LeadForm({
 				}
 				setForm(res.form ?? null);
 				setDispositions(res.dispositions ?? []);
-				setCallerState(res.caller_state ?? null);
 				// Edit-in-place seeds the prior lead's disposition; new leads start blank.
 				setDispositionKey(editLead?.disposition_id ?? null);
 				setSaveError(null);
 				setSavedLeadId(null);
-				setFormData(
-					initialFormData(res.form ?? null, res.caller_state ?? null)
-				);
+				const schema = res.form?.schema ?? [];
+				const initial = initialFormData(res.form ?? null, res.caller_state ?? null);
+				const canPrefill = callSid && !editLead && !prefill && res.form;
+				initialAnswers.current = canPrefill && res.lead_prefill
+					? mergeTransferPrefill(schema, initial, res.lead_prefill, new Set())
+					: initial;
+				setFormData(initialAnswers.current);
+
+				// Both the answer event and Selected ping can race this request.
+				// Retry only the pending transfer. Never reload the form or disposition.
+				if (!canPrefill || !res.lead_prefill_pending) return;
+				const delays = [300, 800, 1600];
+				const refresh = (attempt: number) => {
+					retry = setTimeout(async () => {
+						if (cancelled) return;
+						try {
+							const updated = await getLeadFormBundle(campaignId, callSid);
+							if (cancelled || updated.statusCode !== 'SP100' || updated.form?.id !== res.form?.id) return;
+							const fields = updated.lead_prefill;
+							if (fields) {
+								const edited = new Set(touched.current);
+								initialAnswers.current = mergeTransferPrefill(schema, initial, fields, new Set());
+								setFormData((current) => mergeTransferPrefill(schema, current, fields, edited));
+							} else if (updated.lead_prefill_pending && attempt + 1 < delays.length) {
+								refresh(attempt + 1);
+							}
+						} catch {
+							// Optional enrichment must never interrupt manual lead entry.
+						}
+					}, delays[attempt]);
+				};
+				refresh(0);
 			})
 			.catch((err) => {
 				if (cancelled) return;
@@ -238,12 +269,15 @@ export function LeadForm({
 			});
 		return () => {
 			cancelled = true;
+			clearTimeout(retry);
 		};
 		// Re-fetch + reset when the campaign, the call, or the edited lead changes.
 	}, [campaignId, callSid, callerPhone, editLead?.id, prefill]);
 
-	const onField = (key: string, value: unknown) =>
+	const onField = (key: string, value: unknown) => {
+		touched.current.add(key);
 		setFormData((prev) => ({...prev, [key]: value}));
+	};
 
 	useEffect(() => {
 		if (!noteField) {
@@ -577,7 +611,8 @@ export function LeadForm({
 										setSaveError(null);
 										setSavedLeadId(null);
 										setDispositionKey(null);
-										setFormData(initialFormData(form, callerState));
+										touched.current.clear();
+										setFormData(initialAnswers.current);
 									}}
 								>
 									<RotateCcw className="size-4" />
