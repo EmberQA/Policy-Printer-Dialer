@@ -44,7 +44,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {Card, CardContent, CardHeader} from '@/components/ui/card';
 import {cn} from '@/lib/utils';
-import {DOC_TITLE, SCRIPT_DOC} from './content';
+import type {ScriptVariant} from './campaigns';
+import {DOC_TITLE, SCRIPT_DOC, TRANSFER_INTRO} from './content';
 import {
 	buildAnchorIndex,
 	buildPathGroups,
@@ -218,11 +219,13 @@ const CONTINUATION =
 
 export function ScriptDoc({
 	onClose,
+	variant = 'standard',
 	initialMode = 'live',
 	values = NO_VALUES
 }: {
 	/** Shown as an X when the script is an idle preview opened from the Campaigns menu. */
 	onClose?: () => void;
+	variant?: ScriptVariant;
 	/** Lead form + agent values for the linked blanks (read-only). */
 	values?: ScriptValues;
 	/** Practice previews may start in Training; real calls start in Live. */
@@ -639,7 +642,11 @@ export function ScriptDoc({
 							</section>
 						)}
 						{PANELS[g].nodes.map((n) => (
-							<NodeView key={n.id} node={n} ctx={ctx} />
+							<NodeView
+								key={n.id}
+								node={variant === 'transfers' && n.id === TRANSFER_INTRO.id ? TRANSFER_INTRO : n}
+								ctx={ctx}
+							/>
 						))}
 						<div aria-hidden className="h-[60%]" />
 					</div>

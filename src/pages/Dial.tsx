@@ -63,7 +63,7 @@ import {MicLevelMeter, useMicLevelMeter} from '@/twilio/MicLevelMeter';
 import {LeadForm} from '@/leads/LeadForm';
 import {LeadNotesPanel} from '@/leads/LeadNotesContext';
 import {ScriptDoc} from '@/scriptDoc/ScriptDoc';
-import {showsScriptDoc} from '@/scriptDoc/campaigns';
+import {scriptVariantForCampaign} from '@/scriptDoc/campaigns';
 import {useLeadFormBridge} from '@/leads/LeadFormBridgeContext';
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover';
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip';
@@ -593,9 +593,8 @@ export default function Dial() {
 	);
 	// Whitelisted campaigns only (src/scriptDoc/campaigns.ts): on a call, the
 	// call's campaign decides; idle, a preview opened from the Campaigns menu.
-	const scriptOpen = workCall
-		? showsScriptDoc(effectiveCampaign?.name)
-		: Boolean(scriptPreviewCampaign);
+	const scriptVariant = scriptVariantForCampaign(workCall ? effectiveCampaign : scriptPreviewCampaign);
+	const scriptOpen = scriptVariant !== null;
 
 	return (
 		<div
@@ -690,6 +689,7 @@ export default function Dial() {
 						>
 							<ScriptDoc
 								key={wrapUpCallKey ?? 'call'}
+								variant={scriptVariant}
 								onClose={workCall ? undefined : () => setScriptPreviewCampaign(null)}
 								values={scriptValues}
 							/>
@@ -1352,7 +1352,7 @@ function CampaignMenu({
 										<CampaignRemainingCalls campaign={campaign} />
 									</div>
 								</div>
-								{showsScriptDoc(campaign.name) && (
+								{scriptVariantForCampaign(campaign) && (
 									<Tooltip>
 										<TooltipTrigger asChild>
 											<Button

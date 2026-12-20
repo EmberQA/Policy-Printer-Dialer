@@ -64,6 +64,23 @@ describe('script doc Live / Training modes (ENG-298)', () => {
 });
 
 describe('ScriptDoc render', () => {
+	it.each(['live', 'training'] as const)('replaces only the transfer opening in %s mode', (initialMode) => {
+		const render = (variant: 'standard' | 'transfers') =>
+			renderToStaticMarkup(createElement(ScriptDoc, {variant, initialMode, values: {agentName: 'Sam Lee'}}))
+				.replace(/<[^>]+>/g, ' ')
+				.replace(/\s+/g, ' ');
+		const standard = render('standard');
+		const transfers = render('transfers');
+		expect(transfers.split('Opening ')[1].split(' Common objections')[0]).toBe(
+			'Thank you for calling, this is Sam Lee with the Final Expense Department, how are you doing today? ' +
+			'Im glad to hear it, and are you looking for coverage for yourself or a loved one today? ' +
+			'And will this be a new policy, or looking to get a better one?'
+		);
+		expect(standard).toContain('Hi. Are you calling to qualify for an affordable funeral coverage plan today?');
+		expect(transfers).toContain('Common objections');
+		expect(transfers.slice(transfers.indexOf('Common objections'))).toBe(standard.slice(standard.indexOf('Common objections')));
+	});
+
 	it('places a large vertical objection picker before any response in both modes', () => {
 		for (const initialMode of ['live', 'training'] as const) {
 			const html = renderToStaticMarkup(

@@ -1,5 +1,15 @@
 import {expect, it} from 'vitest';
-import {showsScriptDoc} from '@/scriptDoc/campaigns';
+import {scriptVariantForCampaign, showsScriptDoc} from '@/scriptDoc/campaigns';
+
+it('selects the transfer opener only by the Final Expense Transfers campaign ID', () => {
+	const id = 'c109ad15-7eef-4bdb-a5cd-4980c12c627c';
+	const name = '$35 Final Expense Transfers';
+	expect(scriptVariantForCampaign({id, name})).toBe('transfers');
+	expect(scriptVariantForCampaign({id, name: 'Renamed campaign'})).toBe('transfers');
+	expect(scriptVariantForCampaign({id: 'other', name})).toBeNull();
+	expect(scriptVariantForCampaign({id: 'other', name: '$35 Final Expense (Social Tier 1)'})).toBe('standard');
+	expect(scriptVariantForCampaign(undefined)).toBeNull();
+});
 
 it.each([
 	'$25 Final Expense (Social Tier 3)',

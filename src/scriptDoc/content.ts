@@ -3,14 +3,13 @@
  * up from "All Policy Printer Scripts.pdf". Inline markup: see ./types.ts.
  */
 
-import type {DocNode} from './types';
+import type {Block, DocNode} from './types';
 
 export const DOC_TITLE = 'Final Expense Full Script';
 export const DOC_SUBTITLE = 'v4 — Sectioned with DQ branching + benefit callbacks';
 
-export const SCRIPT_DOC: DocNode[] = [
-	// ───────────────────────────── SCRIPT ─────────────────────────────
-	{
+function intro(opening: Block[]): DocNode {
+	return {
 		id: 'intro',
 		kind: 'section',
 		group: 'script',
@@ -18,11 +17,7 @@ export const SCRIPT_DOC: DocNode[] = [
 		title: 'Intro',
 		blocks: [
 			{t: 'h', text: 'Opening'},
-			{t: 'say', text: 'Hi. Are you calling to qualify for an affordable funeral coverage plan today?'},
-			{t: 'note', text: 'Wait for confirmation.'},
-			{t: 'say', text: 'Ok perfect, my name is {{your name|agent_name}}. I’m the Benefits Coordinator for the state of {{state|state}}.'},
-			{t: 'say', text: 'My job is to simply explain these plans to you, answer any questions you have about the coverage, and help you find the most affordable option as well.'},
-			{t: 'say', text: 'For compliance purposes, may I ask who I am speaking with? {{|lead_name}}'},
+			...opening,
 			{t: 'choices', prompt: 'Caller opens with…', options: [
 				{label: '“I thought it was free”', to: 'obj-free'},
 				{label: '“I want to claim the $25k / $40k”', to: 'obj-claim-25k'},
@@ -38,7 +33,24 @@ export const SCRIPT_DOC: DocNode[] = [
 			]},
 			{t: 'say', text: 'Perfect. In that case, you **DO** qualify for the discounts, so I’ll go ahead and apply for them for you now.'}
 		]
-	},
+	};
+}
+
+export const TRANSFER_INTRO = intro([
+	{t: 'say', text: 'Thank you for calling, this is {{AGENT NAME|agent_name}} with the Final Expense Department, how are you doing today?'},
+	{t: 'say', text: 'Im glad to hear it, and are you looking for coverage for yourself or a loved one today?'},
+	{t: 'say', text: 'And will this be a new policy, or looking to get a better one?'}
+]);
+
+export const SCRIPT_DOC: DocNode[] = [
+	// ───────────────────────────── SCRIPT ─────────────────────────────
+	intro([
+		{t: 'say', text: 'Hi. Are you calling to qualify for an affordable funeral coverage plan today?'},
+		{t: 'note', text: 'Wait for confirmation.'},
+		{t: 'say', text: 'Ok perfect, my name is {{your name|agent_name}}. I’m the Benefits Coordinator for the state of {{state|state}}.'},
+		{t: 'say', text: 'My job is to simply explain these plans to you, answer any questions you have about the coverage, and help you find the most affordable option as well.'},
+		{t: 'say', text: 'For compliance purposes, may I ask who I am speaking with? {{|lead_name}}'}
+	]),
 	{
 		id: 'dq',
 		kind: 'section',

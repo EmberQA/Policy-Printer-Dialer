@@ -1,5 +1,7 @@
+import type {DialerCampaign} from '@/lib/api';
+
 /**
- * Campaigns whose calls show the Final Expense script doc (ENG-298).
+ * Campaigns whose calls show the standard Final Expense script doc (ENG-298).
  * EXPLICIT whitelist on the campaign's exact name: a new campaign never picks
  * the script up by accident — add it here. Spanish Final Expense is left out on
  * purpose (the script is English-only).
@@ -33,3 +35,15 @@ export const showsScriptDoc = (
 	campaignName: string | null | undefined
 ): boolean =>
 	Boolean(campaignName && SCRIPT_DOC_CAMPAIGNS.has(campaignName.trim()));
+
+// Same dialer campaign as the transfer lead prefill. The display name includes the price.
+const TRANSFERS_CAMPAIGN_ID = 'c109ad15-7eef-4bdb-a5cd-4980c12c627c';
+
+export type ScriptVariant = 'standard' | 'transfers';
+
+export function scriptVariantForCampaign(
+	campaign: Pick<DialerCampaign, 'id' | 'name'> | null | undefined
+): ScriptVariant | null {
+	if (campaign?.id === TRANSFERS_CAMPAIGN_ID) return 'transfers';
+	return showsScriptDoc(campaign?.name) ? 'standard' : null;
+}
