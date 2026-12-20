@@ -50,6 +50,7 @@ export function LeadForm({
 	campaignId,
 	callSid,
 	callerPhone,
+	hidePhone = false,
 	onComplete,
 	showClear = true,
 	editLead = null,
@@ -60,6 +61,7 @@ export function LeadForm({
 	/** Tying the lead to the call. Null for a manual lead with no live call. */
 	callSid: string | null;
 	callerPhone: string | null;
+	hidePhone?: boolean;
 	/** Called once this call has either a saved lead or confirmed no-lead outcome. */
 	onComplete?: () => Promise<void> | void;
 	showClear?: boolean;
@@ -100,10 +102,9 @@ export function LeadForm({
 	// The FORM is the source of truth: the phone typed on it wins; the live
 	// caller ID only fills in when the phone field is blank.
 	const typedPhone = (formData as Record<string, unknown>).phone;
-	const quotePhone =
-		(typeof typedPhone === 'string' && typedPhone.trim() ? typedPhone.trim() : null) ||
-		callerPhone ||
-		null;
+	const quotePhone = hidePhone
+		? null
+		: (typeof typedPhone === 'string' && typedPhone.trim()) || callerPhone || null;
 
 	// The quote tab this form opened. A stable window NAME per call lets the bar
 	// focus it, or reopen it (reloading the saved quote) if the agent closed it.
@@ -119,24 +120,28 @@ export function LeadForm({
 	const quoteOpenedWith = useRef<string | null>(null);
 
 	const onGetQuote = () => {
-		const signature = JSON.stringify([quotePhone, quotePrefillFromForm(formData)]);
+		// A restricted caller can still get a scratch quote. Keep the phone
+		// out of both the tab handoff and the quote session.
+		const answers = hidePhone ? {...formData, phone: null} : formData;
+		const signature = JSON.stringify([quotePhone, quotePrefillFromForm(answers)]);
 		const win = quoteWindowRef.current;
 		if (quoteOpened && win && !win.closed && quoteOpenedWith.current === signature) {
 			win.focus();
 			return;
 		}
-		quoteWindowRef.current = openQuoteFromForm(formData, quotePhone, quoteWindowName.current);
+		quoteWindowRef.current = openQuoteFromForm(answers, quotePhone, quoteWindowName.current);
 		quoteOpenedWith.current = signature;
 		setQuoteOpened(true);
 	};
 
-	// A new call (or a different returning lead) starts a fresh quote.
+	// A newly revealed number opens its saved quote separately, preserving
+	// any unsaved work already open in the scratch tab.
 	useEffect(() => {
 		setQuoteOpened(false);
 		quoteWindowRef.current = null;
 		quoteOpenedWith.current = null;
 		quoteWindowName.current = newQuoteWindowName();
-	}, [callSid, editLead?.id]);
+	}, [callSid, editLead?.id, hidePhone]);
 	const {setNote} = useLeadNotes();
 	const {setView: setBridgeView} = useLeadFormBridge();
 
@@ -450,6 +455,7 @@ export function LeadForm({
 						{form ? (
 							<FormRenderer
 								schema={form.schema}
+								hidePhone={hidePhone}
 								value={formData}
 								onChange={onField}
 								disabled={busy}
@@ -492,6 +498,11 @@ export function LeadForm({
 							</QuoteButton>
 						)}
 
+						{hidePhone && (
+							<p className="text-xs text-muted-foreground">
+								Quotes opened while the phone is hidden won’t auto-save.
+							</p>
+						)}
 						{saveError && <p className="text-destructive">{saveError}</p>}
 
 						<div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center">

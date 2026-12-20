@@ -100,6 +100,8 @@ export interface ActiveCall {
 	/** Internal EmberQA campaign UUID carried on the inbound Client invite. Null for
 	 * direct-DID and outbound calls that have no routed campaign attribution. */
 	campaignId: string | null;
+	/** Direct SIP can connect before the inboundStart attribution arrives. */
+	campaignPending?: boolean;
 	muted: boolean;
 	/** Browser-side hold keeps the call connected while replacing the microphone
 	 * with music and silencing caller playback for the agent. */
@@ -1474,7 +1476,7 @@ export function useDevice({
 							statusMessage: res.statusMessage,
 							campaignId: res.campaign_id ?? null
 						});
-						if (cancelled || !res.campaign_id) return;
+						if (cancelled || terminalHandled || res.statusCode !== 'SP100') return;
 						// The direct INVITE has no X-Campaign-Id header; the server-resolved
 						// attribution fills the banner/lead form. Buffer first: against a
 						// fast backend this response beats the carrier-answer accept event,
@@ -1482,7 +1484,7 @@ export function useDevice({
 						inboundCampaignByLegRef.current.set(legId, res.campaign_id ?? null);
 						setActiveCall((current) =>
 							current && current.clientCallSid === legId && !current.campaignId
-								? {...current, campaignId: res.campaign_id ?? null}
+								? {...current, campaignId: res.campaign_id ?? null, campaignPending: false}
 								: current
 						);
 					})
@@ -1578,6 +1580,8 @@ export function useDevice({
 						'',
 					clientCallSid: call.legId || '',
 					campaignId: acceptedCampaignId,
+					campaignPending: !isOutbound && isDirectSipInbound && !acceptedCampaignId &&
+						!inboundCampaignByLegRef.current.has(call.legId || ''),
 					callbackContact,
 					retreaverUuid: isOutbound
 						? null

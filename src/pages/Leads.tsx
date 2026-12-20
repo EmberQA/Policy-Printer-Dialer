@@ -514,7 +514,7 @@ function ActivityRow({
 				</TableCell>
 				<TableCell className="font-medium">{item.name || ''}</TableCell>
 				<TableCell className="font-mono text-xs">
-					{item.caller_phone || '—'}
+					{item.phone_restricted ? 'Phone hidden' : item.caller_phone || '—'}
 				</TableCell>
 				<TableCell className="text-muted-foreground">
 					{item.campaign_name || '—'}
@@ -691,6 +691,7 @@ function CallDetailPanel({
 						campaignId={effectiveCampaign}
 						callSid={item.twilio_call_sid}
 						callerPhone={item.caller_phone}
+						hidePhone={item.phone_restricted}
 					/>
 				</div>
 			)}
@@ -768,6 +769,7 @@ function LeadDetailPanel({leadId}: {leadId: string}) {
 					<QuoteButton
 						size="sm"
 						variant="outline"
+						disabled={detail.lead.phone_restricted}
 						onClick={() => openQuoteComparison(leadId)}
 					>
 						<Calculator className="size-4" />

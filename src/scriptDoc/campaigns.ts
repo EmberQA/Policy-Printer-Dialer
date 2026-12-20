@@ -1,4 +1,5 @@
 import type {DialerCampaign} from '@/lib/api';
+import {TRANSFERS_CAMPAIGN_ID} from '@/lib/transferPhone';
 
 /**
  * Campaigns whose calls show the standard Final Expense script doc (ENG-298).
@@ -35,9 +36,6 @@ export const showsScriptDoc = (
 	campaignName: string | null | undefined
 ): boolean =>
 	Boolean(campaignName && SCRIPT_DOC_CAMPAIGNS.has(campaignName.trim()));
-
-// Same dialer campaign as the transfer lead prefill. The display name includes the price.
-const TRANSFERS_CAMPAIGN_ID = 'c109ad15-7eef-4bdb-a5cd-4980c12c627c';
 
 export type ScriptVariant = 'standard' | 'transfers';
 

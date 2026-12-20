@@ -529,7 +529,7 @@ function ContactCard({
 							{contact.name || 'Unknown contact'}
 						</CardTitle>
 						<p className="mt-1 font-mono text-xs text-muted-foreground">
-							{contact.caller_phone || 'No phone number'}
+							{contact.phone_restricted ? 'Phone hidden' : contact.caller_phone || 'No phone number'}
 						</p>
 					</div>
 					<Badge variant="secondary">
@@ -565,6 +565,7 @@ function ContactCard({
 					<QuoteButton
 						size="sm"
 						variant="outline"
+						disabled={contact.phone_restricted}
 						onClick={() => openContactQuote(contact, importedFromTld)}
 					>
 						<Calculator className="size-4" />
@@ -1191,7 +1192,7 @@ function LeadRecordDialog({
 								</Button>
 							) : (
 								<>
-									{leadId && (
+									{leadId && !detail?.lead?.phone_restricted && (
 										<QuoteButton
 											size="sm"
 											variant="outline"
@@ -1391,6 +1392,7 @@ function LeadEditContent({
 				{form ? (
 					<FormRenderer
 						schema={form.schema}
+						hidePhone={lead.phone_restricted}
 						value={formData}
 						onChange={onFormFieldChange}
 						disabled={saving}

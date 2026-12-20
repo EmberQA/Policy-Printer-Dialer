@@ -16,7 +16,7 @@ function csvCell(value: string | null | undefined): string {
 function contactRow(contact: ActivityListItem, imported?: ImportedTldContact) {
 	return [
 		contact.name,
-		contact.caller_phone,
+		contact.phone_restricted ? null : contact.caller_phone,
 		imported?.email,
 		imported?.phone ? imported.alternatePhone : null,
 		contact.campaign_name,

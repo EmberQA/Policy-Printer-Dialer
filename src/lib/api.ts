@@ -1000,6 +1000,7 @@ export interface ActivityFilters {
  * `has_recording` gates the recording button; the URL is fetched on demand.
  */
 export interface ActivityListItem {
+	phone_restricted?: boolean;
 	id: string;
 	kind: ActivityKind;
 	lead_id: string | null;
@@ -1073,6 +1074,7 @@ export interface LeadDetailResponse {
 	statusCode: string;
 	statusMessage: string;
 	lead?: {
+		phone_restricted?: boolean;
 		id: string;
 		caller_phone: string | null;
 		name: string | null;

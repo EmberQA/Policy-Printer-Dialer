@@ -71,6 +71,7 @@ import {ReturningCallerCard} from '@/leads/ReturningCallerCard';
 import {useReturningCaller} from '@/leads/useReturningCaller';
 import {cn} from '@/lib/utils';
 import {normalizeDialInput} from '@/lib/phone';
+import {MASKED_PHONE, TRANSFERS_CAMPAIGN_ID, useTransferPhoneHidden} from '@/lib/transferPhone';
 import {getUser} from '@/auth/session';
 import {CampaignAllowanceDisplay} from '@/components/CampaignAllowanceDisplay';
 import {HotStatesCard} from '@/hotStates/HotStatesCard';
@@ -404,6 +405,12 @@ export default function Dial() {
 		? campaigns.find((campaign) => campaign.id === effectiveLeadCampaignId)
 		: undefined;
 	const campaignDisplayPhase = activeCall ? 'active' : 'wrap_up';
+	const hidePhone = useTransferPhoneHidden(
+		workCall,
+		Boolean(activeCall),
+		effectiveLeadCampaignId,
+		!campaigns.length || campaigns.some((c) => c.id === TRANSFERS_CAMPAIGN_ID)
+	);
 
 	useEffect(() => {
 		if (!workCall) return;
@@ -586,10 +593,10 @@ export default function Dial() {
 	const scriptValues = useMemo(
 		() => ({
 			agentName: userName || null,
-			formData: leadFormView?.formData,
+			formData: hidePhone ? {...leadFormView?.formData, phone: MASKED_PHONE} : leadFormView?.formData,
 			formSchema: leadFormView?.schema
 		}),
-		[userName, leadFormView?.formData, leadFormView?.schema]
+		[userName, leadFormView?.formData, leadFormView?.schema, hidePhone]
 	);
 	// Whitelisted campaigns only (src/scriptDoc/campaigns.ts): on a call, the
 	// call's campaign decides; idle, a preview opened from the Campaigns menu.
@@ -763,6 +770,7 @@ export default function Dial() {
 							{activeCall ? (
 								<ActiveCallBanner
 									call={activeCall}
+									hidePhone={hidePhone}
 									participantPhase={device.participant?.phase}
 									whisperNotice={session.whisperNotice}
 									campaignName={
@@ -798,6 +806,7 @@ export default function Dial() {
 							) : wrapUpCall ? (
 								<WrapUpCallPanel
 									call={wrapUpCall}
+									hidePhone={hidePhone}
 									completed={wrapUpCompleted}
 									releasePending={wrapUpReleasePending}
 									onRelease={releaseCallWrapUp}
@@ -848,6 +857,7 @@ export default function Dial() {
 											campaignId={effectiveLeadCampaignId}
 											callSid={workCall.callSid || null}
 											callerPhone={workCall.from}
+											hidePhone={hidePhone}
 											onComplete={onWrapUpComplete}
 											showClear={false}
 											editLead={editLead}
@@ -942,11 +952,13 @@ function callKey(call: ActiveCall): string {
 
 function WrapUpCallPanel({
 	call,
+	hidePhone,
 	completed,
 	releasePending,
 	onRelease
 }: {
 	call: ActiveCall;
+	hidePhone: boolean;
 	completed: boolean;
 	releasePending: boolean;
 	onRelease: () => Promise<void>;
@@ -969,7 +981,7 @@ function WrapUpCallPanel({
 						<p className="mt-1 text-sm leading-6 text-muted-foreground">
 							{completed
 								? 'Releasing availability so another call can route.'
-								: `Select a disposition for ${call.from} before taking another call.`}
+								: `Select a disposition for ${hidePhone ? 'this call' : call.from} before taking another call.`}
 						</p>
 					</div>
 				</div>

@@ -26,6 +26,7 @@ import {Switch} from '@/components/ui/switch';
 import {Textarea} from '@/components/ui/textarea';
 import {cn} from '@/lib/utils';
 import {US_STATE_OPTIONS} from '@/lib/phone';
+import {MASKED_PHONE} from '@/lib/transferPhone';
 import {DateField} from '@/quotes/DateField';
 
 export type LeadFormData = Record<string, unknown>;
@@ -35,12 +36,14 @@ export function FormRenderer({
 	value,
 	onChange,
 	disabled,
+	hidePhone = false,
 	excludeKeys = []
 }: {
 	schema: FormField[];
 	value: LeadFormData;
 	onChange: (key: string, fieldValue: unknown) => void;
 	disabled?: boolean;
+	hidePhone?: boolean;
 	/** Fields rendered elsewhere while keeping the same parent form state. */
 	excludeKeys?: string[];
 }) {
@@ -65,6 +68,7 @@ export function FormRenderer({
 					key={field.key}
 					field={field}
 					value={value[field.key]}
+					hidePhone={hidePhone && (field.type === 'phone' || field.key === 'phone' || field.key === 'phone2')}
 					onChange={(v) => onChange(field.key, v)}
 					disabled={disabled}
 				/>
@@ -76,11 +80,13 @@ export function FormRenderer({
 function Field({
 	field,
 	value,
+	hidePhone,
 	onChange,
 	disabled
 }: {
 	field: FormField;
 	value: unknown;
+	hidePhone: boolean;
 	onChange: (v: unknown) => void;
 	disabled?: boolean;
 }) {
@@ -99,13 +105,17 @@ function Field({
 					{field.required && <span className="text-destructive"> *</span>}
 				</Label>
 			)}
-			<Control
-				field={field}
-				id={id}
-				value={value}
-				onChange={onChange}
-				disabled={disabled}
-			/>
+			{hidePhone ? (
+				<Input id={id} disabled value={MASKED_PHONE} aria-label="Phone hidden" autoComplete="off" />
+			) : (
+				<Control
+					field={field}
+					id={id}
+					value={value}
+					onChange={onChange}
+					disabled={disabled}
+				/>
+			)}
 			{field.help && (
 				<p className="text-xs text-muted-foreground">{field.help}</p>
 			)}

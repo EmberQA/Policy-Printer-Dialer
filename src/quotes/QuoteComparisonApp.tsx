@@ -78,6 +78,7 @@ const readTarget = (form: FormQuotePrefill | null): QuoteTarget => {
 	let phone = form?.phone ?? null;
 	try {
 		if (phone) sessionStorage.setItem(TAB_PHONE_KEY, phone);
+		else if (form) sessionStorage.removeItem(TAB_PHONE_KEY);
 		else if (!leadId) phone = sessionStorage.getItem(TAB_PHONE_KEY);
 	} catch {
 		/* storage blocked: the quote still opens, a refresh just won't resume it */

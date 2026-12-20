@@ -19,6 +19,7 @@ import {
 	DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import type {ActiveCall} from '@/twilio/useDevice';
+import {MASKED_PHONE} from '@/lib/transferPhone';
 import {outboundHangupRemainingSeconds} from './outboundHangup';
 
 /**
@@ -28,6 +29,7 @@ import {outboundHangupRemainingSeconds} from './outboundHangup';
  */
 export function ActiveCallBanner({
 	call,
+	hidePhone,
 	campaignName,
 	onMute,
 	onHold,
@@ -36,6 +38,7 @@ export function ActiveCallBanner({
 	onHangup
 }: {
 	call: ActiveCall;
+	hidePhone: boolean;
 	campaignName: string | null;
 	onMute: (muted: boolean) => void;
 	onHold: (held: boolean) => Promise<void>;
@@ -85,7 +88,16 @@ export function ActiveCallBanner({
 					{call.callbackContact?.name && (
 						<div className="mt-1 truncate text-sm font-medium">{call.callbackContact.name}</div>
 					)}
-					<div className="mt-1 truncate font-mono text-sm">{call.from}</div>
+					<div className="mt-1 truncate font-mono text-sm">
+						{hidePhone ? (
+							<>
+								<span aria-hidden="true" className="select-none blur-[3px]">{MASKED_PHONE}</span>
+								<span className="ml-2 font-sans text-xs text-muted-foreground">
+									{call.campaignPending ? 'Checking campaign' : 'Phone hidden until 3:00'}
+								</span>
+							</>
+						) : call.from}
+					</div>
 					{whisperNotice && (
 						<div role="status" aria-live="polite" className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
 							{whisperNotice.supervisorName} is speaking to you (the caller cannot hear them)
